@@ -24,12 +24,12 @@ const bank=[{"q":"Urutan angka: 2, 6, 12, 20, 30, ...","opts":[{"v":"40","correc
 const labels=["Logika","Numerik","Verbal","Visual","Pemecahan masalah"];
 const categoryMap=[0,1,0,2,1,3,2,1,0,1,2,0,1,1,2,2,2,0,2,2,3,3,3,3,3,3,1,1,1,4];
 const category=i=>categoryMap[i]??4;
-let order=[],answers={},idx=0;
+let order=[],answers={},idx=0,optionOrders={};
 const $=id=>document.getElementById(id);
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function start(){order=shuffle(bank.map((q,i)=>i));answers={};idx=0;$('intro').classList.add('hide');$('result').classList.add('hide');$('quiz').classList.remove('hide');render()}
+function start(){order=shuffle(bank.map((q,i)=>i));answers={};optionOrders={};bank.forEach((q,i)=>{optionOrders[i]=shuffle(q.opts.map(o=>({...o}))) });idx=0;$('intro').classList.add('hide');$('result').classList.add('hide');$('quiz').classList.remove('hide');render()}
 function render(){let q=bank[order[idx]];$('counter').textContent='Soal '+(idx+1)+' dari '+bank.length;$('bar').style.width=((idx+1)/bank.length*100)+'%';$('area').textContent=labels[category(order[idx])];$('question').textContent=q.q;$('choices').innerHTML='';
-let opts=shuffle(q.opts.map(o=>({...o})));q._shown=opts;
+let opts=optionOrders[order[idx]];
 opts.forEach((o,j)=>{let b=document.createElement('button');b.className='choice'+(answers[order[idx]]===o.v?' selected':'');b.innerHTML='<span class="letter">'+String.fromCharCode(65+j)+'</span><span></span>';b.lastChild.textContent=o.v;b.onclick=()=>{answers[order[idx]]=o.v;render()};$('choices').appendChild(b)});
 $('prev').disabled=idx===0;$('next').textContent=idx===bank.length-1?'Selesai':'Berikutnya'}
 function finish(){let total=0,by=labels.map(()=>({right:0,total:0}));bank.forEach((q,i)=>{let c=category(i);by[c].total++;if(answers[i]===q.opts.find(o=>o.correct).v){total++;by[c].right++}});
